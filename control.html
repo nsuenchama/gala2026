@@ -1,0 +1,36 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Control de puerta</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<style>body{margin:0;padding:14px;background:#0b0806;color:#fff;font-family:sans-serif;max-width:480px;margin:auto}
+input,button{font:inherit;padding:11px;border-radius:8px;border:1px solid #e2bd63;box-sizing:border-box}input{width:100%;margin:5px 0;background:#1b1510;color:#fff}
+button{background:#e2bd63;color:#000;margin:4px 0}#msg{padding:16px;border-radius:10px;font-size:1.3rem;font-weight:bold;text-align:center;margin:10px 0;background:#222}
+.row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding:6px 0;gap:8px}small{color:#aaa}</style></head><body>
+<h2>Control de puerta</h2>
+<div id="login"><input id="url" placeholder="Dirección de Apps Script (termina en /exec)"><input id="pin" type="password" placeholder="PIN"><button id="go">Entrar</button></div>
+<div id="app" hidden><div id="msg">Listo para escanear</div><button id="cam">Abrir cámara</button><div id="r"></div>
+<h3 id="count"></h3><input id="q" placeholder="Buscar nombre o número"><div id="list"></div></div>
+<script>
+const N=["Tina Ngoa Michel Athanase", "Yorca Valeria", "Alexia Sinforosa", "Milka", "Heidi", "Dorian", "Felipe", "Florentino", "Edgar Abraham", "Cristian Wenceslao", "Edgar Romeo", "Dani", "Neyma Graciela", "Djovana Pilar", "Daniel Eduardo", "Miriam Ondo", "Felipe Ekuaga", "Miguel Ondo", "María Ekuaga", "David Osa Obama Nzeng", "Francisco Javier", "Stas", "Alejandra", "Olisvan May", "Alex Ismael Obiang", "Alejandro Abraham Ondo", "Churchill Nsue", "Ruth Dorotea Avomo Obiang Adá", "Felisa", "Dorotea Osie Ngomo Mba", "Marina Obono"];const $=id=>document.getElementById(id);let inside={},busy=false,last="",lastT=0;
+function get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
+$("url").value=get("url");$("pin").value=get("pin");
+function say(t,c){$("msg").textContent=t;$("msg").style.background=c}
+async function api(a,n){const u=$("url").value.trim()+"?"+new URLSearchParams({pin:$("pin").value,a:a||"",n:n||""});
+const d=await (await fetch(u,{cache:"no-store"})).json();if(d.error)throw new Error(d.error);inside=d.inside;draw();return d.result}
+function draw(){$("count").textContent="Dentro: "+N.filter((x,i)=>inside[i+1]).length+" de "+N.length;
+const q=$("q").value.toLowerCase(),L=$("list");L.textContent="";
+N.forEach((x,i)=>{const n=i+1,t=String(n).padStart(3,"0")+" "+x;if(!t.toLowerCase().includes(q))return;
+const d=document.createElement("div");d.className="row";const s=document.createElement("span");s.textContent=(inside[n]?"✅ ":"⬜ ")+t;
+if(inside[n]){const h=document.createElement("small");h.textContent=" "+inside[n];s.appendChild(h)}
+const b=document.createElement("button");b.textContent=inside[n]?"Anular":"Entró";
+b.onclick=()=>{if(!inside[n])enter(n);else if(b.textContent==="¿Seguro?")api("anular",n).catch(fail);else b.textContent="¿Seguro?"};
+d.append(s,b);L.appendChild(d)})}
+function fail(e){say("SIN CONEXIÓN O ERROR: no se ha registrado. "+e.message,"#8a5a00")}
+async function enter(n){if(busy)return;busy=true;say("Comprobando…","#222");
+try{const r=await api("entrar",n),who=String(n).padStart(3,"0")+" · "+N[n-1];
+if(r==="ok")say("✅ PUEDE ENTRAR: "+who,"#146b2e");else say("⛔ YA ENTRÓ ("+inside[n]+"): "+who,"#9b1c1c")}catch(e){fail(e)}busy=false}
+$("go").onclick=async()=>{try{await api();try{localStorage.setItem("url",$("url").value.trim());localStorage.setItem("pin",$("pin").value)}catch(e){}
+$("login").hidden=true;$("app").hidden=false;setInterval(()=>{if(!busy)api().catch(()=>{})},8000)}catch(e){alert("No se pudo entrar: "+e.message)}};
+$("q").oninput=draw;
+$("cam").onclick=()=>{const s=new Html5Qrcode("r");$("cam").hidden=true;
+s.start({facingMode:"environment"},{fps:10,qrbox:240},t=>{if(t===last&&Date.now()-lastT<6000)return;last=t;lastT=Date.now();
+const m=t.match(/gala2026\/#entrada-(\d{3})$/),n=m?+m[1]:0;if(N[n-1])enter(n);else say("⛔ QR NO VÁLIDO","#9b1c1c")},()=>{}).catch(e=>{$("cam").hidden=false;say("No se pudo abrir la cámara: "+e,"#8a5a00")})};
+</script></body></html>
