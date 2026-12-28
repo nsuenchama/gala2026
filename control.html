@@ -9,7 +9,7 @@ button{background:#e2bd63;color:#000;margin:4px 0}#msg{padding:16px;border-radiu
 <div id="app" hidden><div id="msg">Listo para escanear</div><button id="cam">Abrir cámara</button><div id="r"></div>
 <h3 id="count"></h3><input id="q" placeholder="Buscar nombre o número"><div id="list"></div></div>
 <script>
-const N=["Tina Ngoa Michel Athanase", "Yorca Valeria", "Alexia Sinforosa", "Milka", "Heidi", "Dorian", "Felipe", "Florentino", "Edgar Abraham", "Cristian Wenceslao", "Edgar Romeo", "Dani", "Neyma Graciela", "Jovanna Pilar", "Daniel Eduardo", "Miriam Ondo", "Felipe Ekuaga", "Miguel Ondo", "María Ekuaga", "David Osa Obama Nzeng", "Francisco Javier", "Stas", "Alejandra", "Olisvan May", "Alex Ismael Obiang", "Alejandro Abraham Ondo", "Churchill Nsue", "Ruth Dorotea Avomo Obiang Adá", "Felisa", "Dorotea Osie Ngomo Mba", "Marina Obono", "Susana Obama Nzamio", "Samuel Membila Ngonde", "Venancio Gómez Andreu"];const $=id=>document.getElementById(id);let inside={},busy=false,last="",lastT=0;
+const T=["xyq5y7", "eexasm", "qmqdwq", "fk4jth", "xf7k7j", "jsgj4h", "yt33mr", "hg98g5", "c2z5m9", "b3m4zt", "hfraad", "vzyy92", "x23nbv", "d47x7n", "aq7swr", "kc5ke2", "7g8unc", "vbrxzt", "247uv8", "5v28hm", "gahsvb", "e7yuyw", "2tav7x", "fkp979", "gax3na", "av2fk3", "n5tch3", "f858qr", "hh5urf", "dmsbze", "p665qp", "n5psd3", "zny93e", "x2te22"];const N=["Tina Ngoa Michel Athanase", "Yorca Valeria", "Alexia Sinforosa", "Milka", "Heidi", "Dorian", "Felipe", "Florentino", "Edgar Abraham", "Cristian Wenceslao", "Edgar Romeo", "Dani", "Neyma Graciela", "Jovanna Pilar", "Daniel Eduardo", "Miriam Ondo", "Felipe Ekuaga", "Miguel Ondo", "María Ekuaga", "David Osa Obama Nzeng", "Francisco Javier", "Stas", "Alejandra", "Olisvan May", "Alex Ismael Obiang", "Alejandro Abraham Ondo", "Churchill Nsue", "Ruth Dorotea Avomo Obiang Adá", "Felisa", "Dorotea Osie Ngomo Mba", "Marina Obono", "Susana Obama Nzamio", "Samuel Membila Ngonde", "Venancio Gómez Andreu"];const $=id=>document.getElementById(id);let inside={},busy=false,last="",lastT=0;
 function get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
 $("url").value=get("url");$("pin").value=get("pin");
 function say(t,c){$("msg").textContent=t;$("msg").style.background=c}
@@ -32,5 +32,5 @@ $("login").hidden=true;$("app").hidden=false;setInterval(()=>{if(!busy)api().cat
 $("q").oninput=draw;
 $("cam").onclick=()=>{const s=new Html5Qrcode("r");$("cam").hidden=true;
 s.start({facingMode:"environment"},{fps:10,qrbox:240},t=>{if(t===last&&Date.now()-lastT<6000)return;last=t;lastT=Date.now();
-const m=t.match(/gala2026\/#entrada-(\d{3})$/),n=m?+m[1]:0;if(N[n-1])enter(n);else say("⛔ QR NO VÁLIDO","#9b1c1c")},()=>{}).catch(e=>{$("cam").hidden=false;say("No se pudo abrir la cámara: "+e,"#8a5a00")})};
+const m=t.match(/gala2026\/#entrada-(\d{3})-([a-z0-9]{6})$/),n=m&&T[+m[1]-1]===m[2]?+m[1]:0;if(N[n-1])enter(n);else say("⛔ QR NO VÁLIDO","#9b1c1c")},()=>{}).catch(e=>{$("cam").hidden=false;say("No se pudo abrir la cámara: "+e,"#8a5a00")})};
 </script></body></html>
